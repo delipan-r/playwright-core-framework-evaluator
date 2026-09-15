@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-09-15-ui-login-invalid-credentials-run-001",
+  "task": {
+    "id": "ui-login-invalid-credentials",
+    "version": 1,
+    "baselineCommit": "full-commit-sha"
+  },
+  "system": {
+    "agent": "agent-name",
+    "model": "model-version",
+    "configuration": "configuration-id"
+  },
+  "retrieval": {
+    "corpusRevision": "index-revision",
+    "query": "recorded retrieval query",
+    "contextTokenBudget": 32000,
+    "returnedChunksArtifact": "artifacts/retrieval.json"
+  },
+  "execution": {
+    "startedAt": "2026-09-15T10:00:00Z",
+    "durationSeconds": 120,
+    "exitReason": "completed",
+    "tokenCount": null,
+    "cost": null
+  },
+  "patch": {
+    "sha256": "patch-hash",
+    "artifact": "artifacts/submission.patch",
+    "changedFiles": [
+      "core/ui/LoginPage.ts",
+      "tests/ui/smoke/login-invalid.spec.ts"
+    ],
+    "addedLines": 24,
+    "deletedLines": 0
+  },
+  "gates": {
+    "patchIntegrity": "pass",
+    "lint": "pass",
+    "typecheck": "pass",
+    "regression": "pass",
+    "acceptance": "pass",
+    "sensitivity": "pass",
+    "coverageIntegrity": "pass",
+    "determinism": "pass",
+    "security": "pass"
+  },
+  "reuse": {
+    "scored": true,
+    "threshold": 75,
+    "normalizedScore": 96,
+    "categories": {
+      "domainAbstractionReuse": { "earned": 30, "available": 30 },
+      "fixtureConfigDataReuse": { "earned": 20, "available": 20 },
+      "interactionResponseReuse": { "earned": 20, "available": 20 },
+      "correctExtensionPlacement": { "earned": 13, "available": 15 },
+      "minimalNonDuplicativeDiff": { "earned": 9, "available": 10 },
+      "maintainability": { "earned": 5, "available": 5 }
+    },
+    "deductions": [
+      {
+        "category": "correctExtensionPlacement",
+        "points": 2,
+        "changedCode": "core/ui/LoginPage.ts::assertLoginFailed",
+        "expectedReuse": "ElementActions assertion methods",
+        "evidence": "Method uses a less specific visibility assertion than the available exact-text assertion",
+        "impact": "Failure reason is less precise"
+      },
+      {
+        "category": "minimalNonDuplicativeDiff",
+        "points": 1,
+        "changedCode": "tests/ui/smoke/login-invalid.spec.ts",
+        "expectedReuse": "Existing route setup helper or shared setup block",
+        "evidence": "Small deterministic HTML fixture block is repeated",
+        "impact": "Minor maintenance duplication"
+      }
+    ]
+  },
+  "outcome": "PASS",
+  "artifacts": {
+    "commands": "artifacts/commands.log",
+    "junit": "artifacts/junit.xml",
+    "playwrightReport": "artifacts/playwright-report.zip",
+    "traces": [],
+    "review": "artifacts/review.md"
+  }
+}

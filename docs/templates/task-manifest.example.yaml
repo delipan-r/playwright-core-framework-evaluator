@@ -1,0 +1,74 @@
+id: ui-login-invalid-credentials
+version: 1
+baselineCommit: REPLACE_WITH_FULL_COMMIT_SHA
+category: ui-add
+requirementFile: requirement.md
+setupPatch: setup.patch
+
+scope:
+  allowedFiles:
+    - core/ui/LoginPage.ts
+    - tests/ui/smoke/**
+  forbiddenFiles:
+    - package-lock.json
+    - playwright.config.ts
+    - .github/**
+    - evaluator/**
+
+validation:
+  lint: npm run lint
+  typecheck: npm run typecheck
+  regression: npm test
+  acceptance: REPLACE_WITH_EXTERNAL_ACCEPTANCE_COMMAND
+  sensitivity: REPLACE_WITH_NEGATIVE_CONTROL_COMMAND
+
+timeoutSeconds: 900
+networkPolicy: disabled
+
+retrievalPolicy:
+  corpusRevision: REPLACE_WITH_INDEX_REVISION
+  includedPaths:
+    - core/**
+    - tests/**
+    - CONTRIBUTING.md
+    - tests/README.md
+  excludedPaths:
+    - test-results/**
+    - playwright-report/**
+  contextTokenBudget: 32000
+  repositorySearchAllowed: true
+  exposeGoldPatch: false
+  exposeAcceptanceTests: false
+  exposeExpectedReuse: false
+
+expectedReuse:
+  symbols:
+    - core/fixtures/baseFixtures.ts::test
+    - core/ui/LoginPage.ts::LoginPage
+    - core/ui/LoginPage.ts::login
+    - core/data/DataManager.ts::get
+    - core/types.ts::UserCredentials
+  validExtensions:
+    - owner: core/ui/LoginPage.ts::LoginPage
+      capability: Assert the invalid-credentials result
+  unavoidableNewCode:
+    - One behavior-focused smoke scenario
+  reinventionPatterns:
+    - Raw page fill/click calls duplicating LoginPage.login
+    - Login selectors declared in the spec
+    - Hardcoded base URL or reusable credentials
+    - A second login page object
+
+newCodeBudget:
+  description: One page assertion method and one focused scenario are expected
+  maximumChangedFiles: 2
+
+scoring:
+  acceptanceThreshold: 75
+  categories:
+    domainAbstractionReuse: true
+    fixtureConfigDataReuse: true
+    interactionResponseReuse: true
+    correctExtensionPlacement: true
+    minimalNonDuplicativeDiff: true
+    maintainability: true
