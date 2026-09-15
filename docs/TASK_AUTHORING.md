@@ -21,6 +21,54 @@ tasks/<task-id>/
 Keep `acceptance`, `negative-control`, `gold.patch`, and detailed scoring notes
 outside the agent's retrieval corpus.
 
+## SME English test case template
+
+The `requirement.md` file should normally contain the complete manual test case
+supplied by the SME. It is the primary functional input to the agent.
+
+```text
+Test: <business-readable test name>
+
+Purpose:
+<why this behavior matters>
+
+Preconditions:
+- <required user, data, or application state>
+
+Test data:
+- <business description or configured data reference; never a secret>
+
+Steps:
+1. <observable user or API action>
+2. <next action>
+
+Expected results:
+- <observable outcome>
+- <important intermediate or final state>
+
+Constraints:
+- <supported product/client/environment constraints, if relevant>
+```
+
+The test case may be detailed and include every manual step. It should not
+include implementation instructions. Do not identify expected classes,
+methods, fixtures, selectors, endpoints, source files, or the preferred diff.
+The benchmark should test whether repository discovery and RAG identify those
+reuse opportunities.
+
+Keep two separate records:
+
+| Agent-visible | Evaluator-only |
+|---|---|
+| English test name and purpose | Expected reuse map |
+| Preconditions and business data | Gold patch |
+| Ordered actions | Hidden acceptance tests |
+| Expected observable results | Negative controls |
+| Product/environment constraints | Allowed files and scoring deductions |
+
+Before accepting the task, an SME should confirm that the English test is
+unambiguous enough to automate without revealing its implementation.
+
 ## Manifest fields
 
 | Field | Purpose |
@@ -111,12 +159,15 @@ test, and reuses the method. Trap: duplicate local helpers in each page.
 
 ## Requirement-writing rules
 
+- Treat the complete SME English test case as the default agent input.
 - Write as a normal maintenance request, not a hint-filled implementation task.
 - State observable behavior and constraints, not exact classes to edit.
 - Include enough domain context to make the task solvable.
 - Avoid wording that directly reveals the expected reuse map.
 - Keep scope small enough for one focused patch.
 - Do not depend on private credentials or uncontrolled public services.
+- Describe reusable data by meaning, such as "configured default user," rather
+  than copying its literal value into the requirement.
 
 ## Hidden acceptance design
 

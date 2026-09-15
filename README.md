@@ -28,6 +28,11 @@ passes the original regression suite, and passes independent behavioral
 acceptance tests. New code is justified only when the required behavior has no
 suitable owner in the existing framework.
 
+An SME may provide the entire manual test case in plain English, including
+preconditions, data intent, ordered steps, and expected results. The agent must
+discover the implementation path from the repository and RAG context. The SME
+does not reveal page objects, fixtures, helper methods, selectors, or files.
+
 ## Repository boundary
 
 - Framework: `c:/source/playwright-core-framework`

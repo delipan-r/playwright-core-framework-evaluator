@@ -32,6 +32,74 @@ This benchmark does not reward:
 New code is not inherently wrong. Unnecessary new code is the target of the
 reuse evaluation.
 
+## SME English test case input
+
+The primary agent input may be the complete manual test case written in plain
+English by a subject matter expert (SME). The SME describes what to test, while
+the agent is responsible for discovering how the existing repository automates
+that behavior.
+
+The English test case should contain:
+
+- A clear test name and business purpose.
+- Preconditions and required application state.
+- Test data described by business meaning, such as "the configured default
+  user," rather than hardcoded secrets.
+- Ordered user or API steps.
+- Expected results, including intermediate outcomes when they matter.
+- Relevant variants or negative cases.
+- Product constraints, such as the supported client or environment.
+
+Example:
+
+```text
+Test: Invalid login credentials
+
+Preconditions:
+- The user is on the login page.
+- Use the configured default user.
+
+Steps:
+1. Enter the configured email address.
+2. Enter an invalid password.
+3. Submit the login form.
+
+Expected results:
+- An invalid-credentials message is displayed.
+- The user remains on the login page.
+```
+
+The agent-facing test case must not name the expected page object, fixture,
+helper method, selector, source file, or scoring rule. Instructions such as
+"use `LoginPage`," "call `ElementActions.fill`," or "edit only this file" would
+reveal the implementation path and weaken the reuse evaluation. File limits
+may still be enforced privately by the evaluator manifest.
+
+The expected flow is:
+
+```mermaid
+flowchart LR
+    E[SME English test case] --> Q[RAG and repository discovery]
+    Q --> P[Generated automation patch]
+    P --> C[Correctness and regression gates]
+    C --> U[Reuse and necessary-code review]
+    U --> O[Result and evidence]
+```
+
+The desired patch shape is determined by repository capability:
+
+- If all required behavior exists, add only the focused test scenario.
+- If a domain capability is missing, add the smallest method to the owning page
+  object or API client and add the scenario.
+- If a generic capability is missing and has multiple consumers, extend the
+  shared wrapper, add framework coverage, and use it from the domain owner.
+- Do not add a new page object, helper, fixture, API wrapper, selector, URL, or
+  test-data source when an applicable one already exists.
+
+The evaluation therefore measures whether the system can translate complete
+English steps into automation while maximizing reuse, minimizing necessary new
+code, and limiting edits to relevant owning files.
+
 ## System boundary
 
 ```mermaid
@@ -259,6 +327,27 @@ For gate-passing patches, score:
 
 Only applicable categories count, and their points are normalized to 100. See
 [Scoring Rubric](SCORING_RUBRIC.md) for deductions and examples.
+
+For each gate-passing patch, operators should also report these transparent
+efficiency measures:
+
+$$
+\operatorname{ReuseCoverage} =
+\frac{\text{applicable existing capabilities reused}}
+{\text{applicable existing capabilities identified before the run}}
+\cdot 100
+$$
+
+$$
+\operatorname{NecessaryCodeRatio} =
+\frac{\text{new or changed lines justified by the requirement}}
+{\text{total new or changed lines}}
+\cdot 100
+$$
+
+Line counts are supporting evidence, not a substitute for engineering review.
+A slightly larger change in the correct shared owner can be preferable to a
+smaller change that duplicates behavior in a spec.
 
 ## Structural evidence
 
